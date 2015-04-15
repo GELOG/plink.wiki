@@ -3,7 +3,9 @@
 ## IBS-MDS Process
 
 ### Process Overview
-![PLink IBS-MDS Activity Diagram](http://yuml.me/diagram/nofunky/activity/(start)->[Dataset (text)]->[Dataset' (binary)]->[IBS Matrix], [IBS Matrix]->[IBS Clustering Analysis],[Dataset' (binary)]->[IBS Clustering Analysis]->(end), [IBS Matrix]->[MDS Analysis],[Dataset' (binary)]->[MDS Analysis]->[MDS Plot (Graph)]->(end))
+![PLink IBS-MDS Activity Diagram](http://yuml.me/diagram/plain;dir:LR/activity/%28start%29->[Dataset %28text%29]->[Dataset' %28binary%29]->[Pairwise IBS Metrics], [Pairwise IBS Metrics]->[IBS Clustering Analysis],[Dataset' %28binary%29]->[IBS Clustering Analysis]->%28end%29, [Pairwise IBS Metrics]->[MDS Analysis],[Dataset' %28binary%29]->[MDS Analysis]->[MDS Plot %28Graph%29]->%28end%29)
+
+
 
 ### File Formats Overview
 - A _Data set_ in _text mode_ is divided into 2 files: the [`PED`](http://pngu.mgh.harvard.edu/~purcell/plink/data.shtml#ped) file which describe the **genotypes**, and the [`MAP`](http://pngu.mgh.harvard.edu/~purcell/plink/data.shtml#map) file which describes the genetic **variants**.
@@ -14,19 +16,41 @@
 - The `MDS` file can be plotted into _R Software_ to visualize the data.
 
 
+### File Formats Class Diagrams
+![Text Dataset Class Diagram](http://yuml.me/diagram/plain;dir:LR/class/[PED Record|FID: Family ID;IID: Individual ID;Paternal ID;Maternal ID;Sex;Phenotype;Genotype 1 Allele 1;Genotype 1 Allele 2;...;Genotype 1 Allele N;Genotype 1 Allele N],   [MAP Record|Chromosome;Variant Identifier;Genetic Distance;Base-pair position],   [PED Record] *-* [MAP Record])
+
+![Binary Dataset Class Diagram](http://yuml.me/diagram/plain;dir:LR/class/[FAM Record|FID: Family ID;IID: Individual ID;Paternal ID;Maternal ID;Sex;Phenotype],   [BED Record|IID: Individual ID;Variant Identifier;Genotype Allele 1;Genotype Allele 2],   [BIM Record|Chromosome;Variant Identifier;Genetic Distance;Base-pair position;Reference allele;Alternate allele],   [FAM Record] 1-* [BED Record], [BED Record] *-1 [BIM Record])
+
+
+![Pairwise IBS Metrics Class Diagram](http://yuml.me/diagram/plain;dir:LR/class/[Genome Record|FID1: Family ID of individual 1;IID1: Individual ID of individual 1;FID2: Family ID of individual 2;IID2: Individual ID of individual 2;RT: Relationship type given PED file;EZ: Expected IBD sharing given PED file;Z0: P%28IBD=0%29; Z1: P%28IBD=1%29; Z2: P%28IBD=2%29; PI_HAT: Proportion IBD; PHE: Pairwise phenotypic code; DST: IBS distance; PPC: IBS binomial test; RATIO: of HetHet; IBS0; IBS1; IBS2; HOMHOM; HETHET])
+
+![Cluster Class Diagram](http://yuml.me/diagram/plain;dir:LR/class/[Cluster 0], [Cluster 1], [Cluster 2], [Cluster 3])
+
+
+
+
 ## Tutorial
 
 ### Datasets
 - The _Example dataset_ can be [downloaded here](http://pngu.mgh.harvard.edu/~purcell/plink/dist/example.zip) (15 MB).
 - The _HapMap dataset_ can be [downloaded here](http://pngu.mgh.harvard.edu/~purcell/plink/dist/hapmap_r23a.zip) (120 MB).
 
-Start the tutorial with the _Example dataset_ as all operations should complete under 1-2 minutes on a modern laptop. Then, you can go through the tutorial again using the _HapMap dataset_ to understand the scalability issue.
+Start the tutorial with the _Example dataset_ as all operations should complete under 1-2 minutes on a modern laptop.
+
+Then, you can go through the tutorial again using the _HapMap dataset_ to understand the scalability issue. To simplify the process and use the same commands with both datasets, you can symlink the files to match the first dataset (_be sure to use a distinct folder though_), as follows:
+
+```bash
+ln -s hapmap_r23a.bed wgas2.bed
+ln -s hapmap_r23a.bim wgas2.bim
+ln -s hapmap_r23a.fam wgas2.fam
+```
 
 
 ### Generic PLink options
 - `--file`:  indicates the prefix of the input files (`.ped`, `.map`).
 - `--bfile`: idem, but tells plink to use binary input files instead (`.bed`, `.bim`, `.fam`)
 - `--out`:   indicates the prefix of the output files (output format depends on the command being used)
+
 **Note:** You don't need to specify the extensions for any of these files.
 
 
@@ -35,8 +59,11 @@ Start the tutorial with the _Example dataset_ as all operations should complete 
 - **Purpose:**  Make binary versions of the PED/MAP files
 - **Input:**    `wgas1.ped, wgas1.map`
 - **Output:**   `wgas2.bed, wgas2.bim, wgas3.fam`
-- **Duration:** 20s
+- **Duration:** 22s
 
+_(Time is benchmarked using the `time` UNIX command)_
+
+**Note:** Skip this step when using the second dataset.
 ```
 plink --file wgas1  --make-bed  --out wgas2
 ```
@@ -47,7 +74,7 @@ plink --file wgas1  --make-bed  --out wgas2
 - **Purpose:**  Pre-computes the most expensive step (pairwise IBS metrics) to allow running the cluster analysis multiple times (with different constraints).
 - **Input:**    `wgas2.bed, wgas2.bim, wgas3.fam`
 - **Output:**   `ibs1.genome`
-- **Duration:** 23s   (0.543 MB/sec ; 9943.2 SNP/sec ; 3.913 individuals/sec)
+- **Duration:** 25s (example) , 1h05m46s (hapmap\_r23a)
 
 ```
 plink --bfile wgas2  --genome  --out ibs1
@@ -58,41 +85,41 @@ plink --bfile wgas2  --genome  --out ibs1
 - **Reference:** http://pngu.mgh.harvard.edu/~purcell/plink/strat.shtml#cluster
 - **Purpose:**  Performs a cluster analysis on a pre-computed IBS
 - **Input:**    `wgas2.bed, wgas2.bim, wgas3.fam, ibs1.genome`
-- **Output:**   `ibs2.cluster0, ibs2.cluster1, ibs2.cluster2, ibs2.cluster3`
-- **Duration:** 2s
+- **Output:**   `ibs2.cluster[0-3], ibs2.hh`
+- **Duration:** 3s (example) , 2m12s (hapmap\_r23a)
 
 ```
 plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --out ibs2
 ```
 
 
-### Performing an _IBS clustering analysis_ with one constraint (`--cluster --ppc`)
+### Performing an _IBS clustering analysis_ with two constraints (`--cluster --ppc --cc`)
 - **Reference:** http://pngu.mgh.harvard.edu/~purcell/plink/strat.shtml#options
 - **Input:**    `wgas2.bed, wgas2.bim, wgas3.fam, ibs1.genome`
-- **Output:**   `ibs3.cluster0, ibs3.cluster1, ibs3.cluster2, ibs3.cluster3`
-- **Duration:** 2s
+- **Output:**   `ibs3.cluster[0-3], ibs3.hh`
+- **Duration:** 3s (example) , 2m09s (hapmap\_r23a)
 
 ```
-plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --out ibs3
+plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --out ibs3 --ppc 0.01 --cc
 ```
 
 
 ### Performing an _IBS similarity matrix_ (`--cluster --matrix`)
 - **Reference:** http://pngu.mgh.harvard.edu/~purcell/plink/strat.shtml#matrix
 - **Input:**    `wgas2.bed, wgas2.bim, wgas3.fam, ibs1.genome`
-- **Output:**   `ibs4.cluster[0-3], ibs4.mibs`
-- **Duration:** 2s
+- **Output:**   `ibs4.cluster[0-3], ibs4.hh, ibs4.mibs`
+- **Duration:** 3s (example) , 2m09s (hapmap\_r23a)
 
 ```
 plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --matrix  --out ibs4
 ```
 
 
-### Performing an _IBS distance matrix_ (`--cluster --matrix`)
+### Performing an _IBS distance matrix_ (`--cluster --distance-matrix`)
 - **Reference:** http://pngu.mgh.harvard.edu/~purcell/plink/strat.shtml#matrix
 - **Input:**    `wgas2.bed, wgas2.bim, wgas3.fam, ibs1.genome`
-- **Output:**   `ibs5.cluster[0-3], ibs5.mdist`
-- **Duration:** 2s
+- **Output:**   `ibs5.cluster[0-3], ibs5.hh, ibs5.mdist`
+- **Duration:** 3s (example) , 2m12s (hapmap\_r23a)
 
 ```
 plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --distance-matrix  --out ibs5
@@ -103,10 +130,10 @@ plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --distance-matrix  --
 - **Reference:** http://pngu.mgh.harvard.edu/~purcell/plink/strat.shtml#mds
 - **Input:**    `hapmap_r23a.{bed,bim,fam}, ibs1.genome`
 - **Output:**   `mds1.cluster{0-3}, mds1.hh, mds1.mds`
-- **Duration:** 1m 51s
+- **Duration:** 3s (example) , 2m09s (hapmap\_r23a)
 
 ```
-plink --bfile hapmap_r23a --read-genome ibs1.genome --cluster --mds-plot 4 --out mds1
+plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --mds-plot 4  --out mds1
 ```
 
 
@@ -114,8 +141,12 @@ plink --bfile hapmap_r23a --read-genome ibs1.genome --cluster --mds-plot 4 --out
 - **Purpose:**  Generate a plot of the first 2 MDS components, with individuals coloured according to the cluster assignment based on the SNP data. Chinese cluster at the left, Japanese cluster at the right
 - **Input:**    `mds1.mds`
 - **Output:**   `mds1-strat.png`
-- **Duration:**  
+- **Duration:** 1s
 
 ```
 r -e 'png("mds1-strat.png"); p <- read.table("mds1.mds", header=T); plot( p$C1 , p$C2 , pch=20 , cex=2 , col=p$SOL+1); dev.off();'
 ```
+
+
+### Finding outliers
+TODO
