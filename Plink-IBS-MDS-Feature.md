@@ -32,8 +32,9 @@
 ## Tutorial
 
 ### Datasets
-- The _Example dataset_ can be [downloaded here](http://pngu.mgh.harvard.edu/~purcell/plink/dist/example.zip) (15 MB).
-- The _HapMap dataset_ can be [downloaded here](http://pngu.mgh.harvard.edu/~purcell/plink/dist/hapmap_r23a.zip) (120 MB).
+- The _Example dataset_ can be [downloaded here](http://pngu.mgh.harvard.edu/~purcell/plink/dist/example.zip) (15 MB). Contains 90 individuals and 230,000 variants.
+- The _HapMap (phase II) dataset_ can be [downloaded here](http://pngu.mgh.harvard.edu/~purcell/plink/dist/hapmap_r23a.zip) (120 MB). Contains 270 individuals and 4M variants.
+- The _HapMap (phase III) dataset_ can be downloaded here: [MAP file](ftp://ftp.ncbi.nlm.nih.gov/hapmap/genotypes/2009-01_phaseIII/plink_format/hapmap3_r2_b36_fwd.consensus.qc.poly.map.bz2) (12 MB), [PED file](ftp://ftp.ncbi.nlm.nih.gov/hapmap/genotypes/2009-01_phaseIII/plink_format/hapmap3_r2_b36_fwd.consensus.qc.poly.ped.bz2) (850 MB). Contains 1184 individuals and 1.4M variants.
 
 Start the tutorial with the _Example dataset_ as all operations should complete under 1-2 minutes on a modern laptop.
 
@@ -150,3 +151,7 @@ r -e 'png("mds1-strat.png"); p <- read.table("mds1.mds", header=T); plot( p$C1 ,
 
 ### Finding outliers
 TODO
+
+## Duration with Plink2
+It turns out Plink2 (still in beta) is much faster. What was taking 1 hour now takes under 10 seconds using 8 threads.
+
