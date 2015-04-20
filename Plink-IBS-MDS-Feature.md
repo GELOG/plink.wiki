@@ -89,7 +89,8 @@ plink --bfile wgas2  --genome  --out ibs1
 - **Duration:** 3s (example) , 2m12s (hapmap\_r23a)
 
 ```
-plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --out ibs2
+plink --bfile wgas2  --read-genome ibs1.genome  --out ibs2 \
+      --cluster
 ```
 
 
@@ -100,7 +101,8 @@ plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --out ibs2
 - **Duration:** 3s (example) , 2m09s (hapmap\_r23a)
 
 ```
-plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --out ibs3 --ppc 0.01 --cc
+plink --bfile wgas2  --read-genome ibs1.genome --out ibs3 \
+      --cluster --ppc 0.01 --cc
 ```
 
 
@@ -111,7 +113,8 @@ plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --out ibs3 --ppc 0.01
 - **Duration:** 3s (example) , 2m09s (hapmap\_r23a)
 
 ```
-plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --matrix  --out ibs4
+plink --bfile wgas2  --read-genome ibs1.genome  --out ibs4 \
+      --cluster  --matrix
 ```
 
 
@@ -122,7 +125,8 @@ plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --matrix  --out ibs4
 - **Duration:** 3s (example) , 2m12s (hapmap\_r23a)
 
 ```
-plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --distance-matrix  --out ibs5
+plink --bfile wgas2  --read-genome ibs1.genome --out ibs5 \
+      --cluster  --distance-matrix
 ```
 
 
@@ -133,7 +137,8 @@ plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --distance-matrix  --
 - **Duration:** 3s (example) , 2m09s (hapmap\_r23a)
 
 ```
-plink --bfile wgas2  --read-genome ibs1.genome  --cluster  --mds-plot 4  --out mds1
+plink --bfile wgas2  --read-genome ibs1.genome  --out mds1 \
+      --cluster  --mds-plot 4
 ```
 
 
